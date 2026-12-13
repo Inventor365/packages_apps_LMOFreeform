@@ -99,7 +99,27 @@ class FreeformTaskStackListener(
     }
 
     override fun onActivityRequestedOrientationChanged(taskId: Int, requestedOrientation: Int) {
+        if (taskId != this.taskId) return
+        val landscape = when {
+            ActivityInfo.isFixedOrientationLandscape(requestedOrientation) -> true
+            ActivityInfo.isFixedOrientationPortrait(requestedOrientation) -> false
+            else -> return
+        }
 
+        window.postOnHandler {
+            if (!canInteract || this@FreeformTaskStackListener.taskId != taskId) return@postOnHandler
+            freeformConfig.apply {
+                val longer = max(width, height)
+                val shorter = min(width, height)
+                val thresholdLonger = max(minimizeThresholdWidth, minimizeThresholdHeight)
+                val thresholdShorter = min(minimizeThresholdWidth, minimizeThresholdHeight)
+                width = if (landscape) longer else shorter
+                height = if (landscape) shorter else longer
+                minimizeThresholdWidth = if (landscape) thresholdLonger else thresholdShorter
+                minimizeThresholdHeight = if (landscape) thresholdShorter else thresholdLonger
+            }
+            changeOrientation()
+        }
     }
 
     override fun onTaskRemovalStarted(taskInfo: ActivityManager.RunningTaskInfo?) {
@@ -112,10 +132,6 @@ class FreeformTaskStackListener(
     }
 
     override fun onTaskProfileLocked(taskInfo: ActivityManager.RunningTaskInfo, userId: Int) {
-
-    }
-
-    override fun onTaskSnapshotChanged(taskId: Int, snapshot: TaskSnapshot) {
 
     }
 
@@ -149,30 +165,6 @@ class FreeformTaskStackListener(
 
     }
 
-    override fun onTaskRequestedOrientationChanged(taskId: Int, requestedOrientation: Int) {
-        if (taskId != this.taskId) return
-        val landscape = when {
-            ActivityInfo.isFixedOrientationLandscape(requestedOrientation) -> true
-            ActivityInfo.isFixedOrientationPortrait(requestedOrientation) -> false
-            else -> return
-        }
-
-        window.postOnHandler {
-            if (!canInteract || this@FreeformTaskStackListener.taskId != taskId) return@postOnHandler
-            freeformConfig.apply {
-                val longer = max(width, height)
-                val shorter = min(width, height)
-                val thresholdLonger = max(minimizeThresholdWidth, minimizeThresholdHeight)
-                val thresholdShorter = min(minimizeThresholdWidth, minimizeThresholdHeight)
-                width = if (landscape) longer else shorter
-                height = if (landscape) shorter else longer
-                minimizeThresholdWidth = if (landscape) thresholdLonger else thresholdShorter
-                minimizeThresholdHeight = if (landscape) thresholdShorter else thresholdLonger
-            }
-            changeOrientation()
-        }
-    }
-
     override fun onActivityRotation(displayId: Int) {
 
     }
@@ -185,7 +177,4 @@ class FreeformTaskStackListener(
 
     }
 
-    override fun onTaskSnapshotInvalidated(taskId: Int) {
-
-    }
 }
