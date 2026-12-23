@@ -19,7 +19,6 @@ import com.android.server.display.utils.DebugTransactionDetails;
 
 import java.io.PrintWriter;
 
-import com.android.server.display.feature.DisplayManagerFlags;
 import com.libremobileos.freeform.ILMOFreeformDisplayCallback;
 
 public class LMOFreeformDisplayAdapter extends DisplayAdapter {
@@ -41,10 +40,9 @@ public class LMOFreeformDisplayAdapter extends DisplayAdapter {
             Handler handler,
             DisplayDeviceRepository listener,
             LogicalDisplayMapper logicalDisplayMapper,
-            Handler uiHandler,
-            DisplayManagerFlags featureFlags
+            Handler uiHandler
     ) {
-        super(syncRoot, context, handler, listener, TAG, featureFlags);
+        super(syncRoot, context, handler, listener, TAG);
         mHandler = handler;
         mUiHandler = uiHandler;
         mLogicalDisplayMapper = logicalDisplayMapper;
@@ -77,7 +75,8 @@ public class LMOFreeformDisplayAdapter extends DisplayAdapter {
             FreeformFlags flags = new FreeformFlags(secure, ownContentOnly, shouldShowSystemDecorations);
             String uniqueId = UNIQUE_ID_PREFIX + name;
             IBinder displayToken = DisplayControl.createVirtualDisplay(name, flags.mSecure,
-                    false, uniqueId, Process.myUid(), refreshRate);
+                    false, uniqueId, Process.myUid(), /*includeContentFromAllUids*/ true,
+                    refreshRate);
             if (displayToken == null) {
                 if (surface != null) surface.release();
                 mHandler.post(() -> notifyDisplayReady(callback, Display.INVALID_DISPLAY));

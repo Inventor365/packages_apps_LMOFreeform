@@ -34,7 +34,7 @@ object BubbleHelper {
 
     @Volatile private var sBubbles: IBubbles? = null
 
-    fun isSupported(): Boolean = BubbleFlagHelper.enableCreateAnyBubble()
+    fun isSupported(): Boolean = BubbleFlagHelper.enableBubbleAnything()
 
 
     fun bind(context: Context) {
